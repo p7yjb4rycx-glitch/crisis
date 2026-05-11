@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Protocolo de Crisis — Antiterrorismo</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --bg-2: #131c2e;
+    --bg-3: #1b263f;
+    --ink: #e8edf5;
+    --muted: #8a93a6;
+    --accent: #f4b942;
+    --stability: #4ea1ff;
+    --peace:     #8bd17c;
+    --approval:  #f4b942;
+    --intel:     #d96cf2;
+    --danger:    #ff6b6b;
+    --ok:        #6bcf8a;
+    --border:    rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background:
+      radial-gradient(1200px 600px at 20% -10%, #1b2542 0%, transparent 60%),
+      radial-gradient(900px 500px at 90% 110%, #261a3a 0%, transparent 60%),
+      var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+  }
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 32px 24px 80px;
+  }
+  header.brand {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .logo .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 16px var(--accent);
+  }
+  .logo .title { font-size: 18px; }
+  .logo .sub { font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .round-pill {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+
+  /* HUD */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .metric {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .metric .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .metric .value {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+  .bar {
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .bar > span {
+    display: block;
+    height: 100%;
+    transition: width .6s cubic-bezier(.2,.8,.2,1), background .3s;
+  }
+  .metric.stability .bar > span { background: var(--stability); }
+  .metric.peace     .bar > span { background: var(--peace); }
+  .metric.approval  .bar > span { background: var(--approval); }
+  .metric.intel     .bar > span { background: var(--intel); }
+
+  /* Card */
+  .card {
+    background: var(--bg-2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 30px 80px -40px rgba(0,0,0,0.6);
+  }
+  .stage-tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: rgba(244,185,66,0.1);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  h1.title {
+    margin: 0 0 8px;
+    font-size: 28px;
+    line-height: 1.2;
+  }
+  p.lede {
+    margin: 0 0 22px;
+    color: #c6cde0;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .options { display: grid; gap: 10px; }
+  .option {
+    text-align: left;
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    padding: 14px 16px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1.4;
+    transition: transform .15s, border-color .2s, background .2s;
+  }
+  .option:hover {
+    border-color: rgba(244,185,66,0.4);
+    background: #223052;
+  }
+  .option:active { transform: scale(0.99); }
+  .option .tag {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 999px;
+    margin-right: 8px;
+  }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 18px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+    line-height: 1.5;
+  }
+  .feedback.ok    { border-color: rgba(107,207,138,0.35); background: rgba(107,207,138,0.08); }
+  .feedback.bad   { border-color: rgba(255,107,107,0.35); background: rgba(255,107,107,0.08); }
+  .feedback h3 { margin: 0 0 6px; font-size: 14px; letter-spacing: 0.5px; }
+  .feedback p  { margin: 0; color: #d2d8e7; font-size: 14px; }
+
+  .deltas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .delta {
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+  }
+  .delta.up   { color: var(--ok); }
+  .delta.down { color: var(--danger); }
+
+  /* Buttons */
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 18px;
+  }
+  .btn {
+    background: var(--accent);
+    color: #1a1306;
+    font-weight: 700;
+    border: 0;
+    padding: 12px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+  }
+  .btn.ghost {
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+  .btn:hover { filter: brightness(1.05); }
+
+  /* Start screen */
+  .start ul { line-height: 1.6; color: #c6cde0; }
+  .start .roles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 16px 0 8px;
+  }
+  .start .roles div {
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .start .roles strong {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 2px;
+  }
+  .start .roles .stability strong { color: var(--stability); }
+  .start .roles .peace strong     { color: var(--peace); }
+  .start .roles .approval strong  { color: var(--approval); }
+  .start .roles .intel strong     { color: var(--intel); }
+
+  /* Final */
+  .final-grade {
+    font-size: 56px;
+    font-weight: 800;
+    margin: 8px 0 4px;
+    letter-spacing: 1px;
+  }
+  .grade-A { color: var(--ok); }
+  .grade-B { color: var(--peace); }
+  .grade-C { color: var(--approval); }
+  .grade-D { color: #ff9f43; }
+  .grade-F { color: var(--danger); }
+
+  .final-summary {
+    margin-top: 12px;
+    line-height: 1.55;
+    color: #d2d8e7;
+  }
+
+  @media (max-width: 640px) {
+    .hud { grid-template-columns: repeat(2, 1fr); }
+    .start .roles { grid-template-columns: repeat(2, 1fr); }
+    h1.title { font-size: 22px; }
+    .card { padding: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="brand">
+    <div class="logo">
+      <span class="dot"></span>
+      <div>
+        <div class="title">PROTOCOLO DE CRISIS <span class="sub">v1.0 · Antiterrorismo</span></div>
+      </div>
+    </div>
+    <div class="round-pill" id="roundPill">— · —</div>
+  </header>
+
+  <div class="hud" id="hud">
+    <div class="metric stability">
+      <div class="label">🛡️ Estabilidad</div>
+      <div class="value" id="m-stability">50</div>
+      <div class="bar"><span id="b-stability" style="width:50%"></span></div>
+    </div>
+    <div class="metric peace">
+      <div class="label">🕊️ Paz</div>
+      <div class="value" id="m-peace">50</div>
+      <div class="bar"><span id="b-peace" style="width:50%"></span></div>
+    </div>
+    <div class="metric approval">
+      <div class="label">👥 Aprobación</div>
+      <div class="value" id="m-approval">50</div>
+      <div class="bar"><span id="b-approval" style="width:50%"></span></div>
+    </div>
+    <div class="metric intel">
+      <div class="label">🎯 Inteligencia</div>
+      <div class="value" id="m-intel">50</div>
+      <div class="bar"><span id="b-intel" style="width:50%"></span></div>
+    </div>
+  </div>
+
+  <div id="screen"></div>
+
+</div>
+
+<script>
+/* =========================================================
+   PROTOCOLO DE CRISIS
+   Juego digital de trivia + decisiones sobre terrorismo.
+   - Datos: geografía, cronología, actores clave (educativo)
+   - Decisiones: dilemas reales sin respuesta única
+   - Consecuencias: 4 métricas dinámicas
+   ========================================================= */
+
+const STATE = {
+  stability: 50,
+  peace: 50,
+  approval: 50,
+  intel: 50,
+  round: 0,
+  phase: "start",   // start | trivia | crisis | end
+  log: [],
+};
+
+const ROUNDS = [
+  {
+    region: "Nueva York, EE.UU.",
+    trivia: {
+      q: "El 11 de septiembre de 2001 cuatro aviones fueron secuestrados en EE.UU. ¿Qué organización reivindicó los ataques?",
+      options: [
+        { t: "Al-Qaeda",            correct: true,  why: "Al-Qaeda, liderada por Osama bin Laden desde Afganistán, reivindicó los ataques contra las Torres Gemelas y el Pentágono." },
+        { t: "Estado Islámico (ISIS)", correct: false, why: "ISIS surgió como tal recién en 2013–2014. En 2001 no existía con ese nombre." },
+        { t: "Hezbollah",           correct: false, why: "Hezbollah es un grupo libanés respaldado por Irán; no tuvo participación en el 11-S." },
+        { t: "ETA",                 correct: false, why: "ETA fue un grupo separatista vasco; operó en España, no contra EE.UU." }
+      ]
+    },
+    crisis: {
+      title: "Interrogatorio bajo presión",
+      brief: "Su equipo captura a un operativo de alto rango que podría conocer la ubicación de un explosivo previsto para detonar en 48 horas en una capital aliada. El protocolo internacional prohíbe técnicas coercitivas. Un asesor sugiere ignorarlo \"sólo esta vez\".",
+      options: [
+        { t: "Autorizar técnicas de coerción extrema.",
+          tag: "Pragmático",
+          dx: { stability: +6, peace: -8, approval: -6, intel: +12 },
+          why: "Obtiene una pista parcial, pero la filtración a la prensa erosiona la legitimidad internacional. Acuerdos de derechos humanos quedan comprometidos." },
+        { t: "Negociar con incentivos legales (reducción de pena, protección).",
+          tag: "Diplomático",
+          dx: { stability: +2, peace: +4, approval: +3, intel: +4 },
+          why: "Cooperación parcial. Pierde tiempo, pero mantiene la legitimidad de su mando y un precedente jurídico sólido." },
+        { t: "Aplicar protocolo estándar y aceptar el riesgo.",
+          tag: "Ético",
+          dx: { stability: -4, peace: +6, approval: +5, intel: -2 },
+          why: "El operativo no habla a tiempo. Hay un atentado parcialmente exitoso, pero la opinión pública internacional respalda su integridad institucional." }
+      ]
+    }
+  },
+  {
+    region: "Madrid, España",
+    trivia: {
+      q: "El 11 de marzo de 2004 una serie de bombas en trenes de cercanías en Madrid mató a 193 personas. ¿Cuántos días antes de las elecciones generales ocurrió?",
+      options: [
+        { t: "Tres días antes",   correct: true,  why: "Los atentados del 11-M ocurrieron tres días antes de las elecciones del 14 de marzo, alterando el resultado político." },
+        { t: "Tres semanas antes", correct: false, why: "No: la cercanía a las elecciones (3 días) fue clave en el debate público." },
+        { t: "Tres meses antes",   correct: false, why: "Demasiado lejos: la proximidad temporal fue parte de la controversia política." },
+        { t: "El mismo día de las elecciones", correct: false, why: "Las elecciones se celebraron el 14 de marzo, tres días después." }
+      ]
+    },
+    crisis: {
+      title: "Predicador radical online",
+      brief: "Un clérigo con 4 millones de seguidores publica sermones que glorifican \"resistencia armada\" sin llamar explícitamente a un atentado. Su discurso ha sido citado por dos cabecillas detenidos. Bloquearlo provocaría un debate sobre libertad de expresión.",
+      options: [
+        { t: "Censurar la plataforma y prohibir sus apariciones públicas.",
+          tag: "Restrictivo",
+          dx: { stability: +4, peace: -3, approval: -7, intel: -2 },
+          why: "La medida es efectiva a corto plazo pero genera mártires digitales y críticas de organizaciones de prensa." },
+        { t: "Monitorear su red sin censurar; perseguir delitos concretos.",
+          tag: "Vigilancia",
+          dx: { stability: +3, peace: +2, approval: +1, intel: +8 },
+          why: "Inteligencia gana mapeo de la red. Riesgo: filtración del programa podría minar la confianza ciudadana." },
+        { t: "Contraprograma educativo y desradicalización en su comunidad.",
+          tag: "Prevención",
+          dx: { stability: 0, peace: +7, approval: +6, intel: -1 },
+          why: "Lento, pero baja la captación juvenil. Difícil medir resultados a corto plazo." }
+      ]
+    }
+  },
+  {
+    region: "Mumbai, India",
+    trivia: {
+      q: "En noviembre de 2008, 10 atacantes asaltaron hoteles, una estación de tren y un centro judío en Mumbai. ¿Qué organización con base en Pakistán fue responsable?",
+      options: [
+        { t: "Lashkar-e-Taiba",        correct: true,  why: "Lashkar-e-Taiba, con base en Pakistán, coordinó los ataques de 26/11 que dejaron 175 muertos." },
+        { t: "Talibán paquistaní (TTP)", correct: false, why: "El TTP opera contra el Estado paquistaní; no fue el autor del 26/11." },
+        { t: "Maoístas naxalitas",       correct: false, why: "Los naxalitas son un movimiento insurgente interno; sus ataques son rurales, no urbanos coordinados." },
+        { t: "Al-Shabaab",               correct: false, why: "Al-Shabaab opera en Somalia y África Oriental, no en el subcontinente indio." }
+      ]
+    },
+    crisis: {
+      title: "Célula extranjera en país aliado",
+      brief: "Inteligencia ubica una célula en un país vecino que se niega a actuar. Puede ordenar un ataque con dron (rápido pero con bajas civiles probables), enviar fuerzas especiales (riesgo para sus tropas) o presionar al gobierno aliado (lento).",
+      options: [
+        { t: "Ataque con dron de precisión.",
+          tag: "Militar",
+          dx: { stability: +5, peace: -10, approval: -4, intel: +2 },
+          why: "Neutraliza la célula pero hay bajas civiles. Las relaciones con el país vecino se deterioran y aumenta la captación entre la población afectada." },
+        { t: "Operación encubierta de fuerzas especiales.",
+          tag: "Quirúrgico",
+          dx: { stability: +6, peace: -2, approval: +3, intel: +5 },
+          why: "Captura limpia con extracción exitosa, pero se pierde a un soldado. La operación, si se filtra, abre una crisis diplomática." },
+        { t: "Presión diplomática y económica al gobierno aliado.",
+          tag: "Diplomático",
+          dx: { stability: -3, peace: +6, approval: +4, intel: -3 },
+          why: "El aliado actúa en seis meses. La célula podría reubicarse, pero se evita un incidente armado." }
+      ]
+    }
+  },
+  {
+    region: "Norte de Nigeria",
+    trivia: {
+      q: "¿En qué país opera principalmente Boko Haram, grupo conocido mundialmente por el secuestro de 276 niñas en Chibok en 2014?",
+      options: [
+        { t: "Nigeria",       correct: true,  why: "Boko Haram nació en el noreste de Nigeria; opera también en Níger, Chad y Camerún (cuenca del lago Chad)." },
+        { t: "Sudán",         correct: false, why: "Sudán enfrenta otros conflictos armados, pero no es la base de Boko Haram." },
+        { t: "Etiopía",       correct: false, why: "Etiopía tiene otras tensiones internas (Tigray), no relacionadas con Boko Haram." },
+        { t: "Sudáfrica",     correct: false, why: "Sudáfrica no es base operativa de Boko Haram." }
+      ]
+    },
+    crisis: {
+      title: "Crisis de rehenes",
+      brief: "Un grupo armado retiene a 30 trabajadores humanitarios y exige la liberación de 12 prisioneros condenados por terrorismo. Tiene 24 horas. La política oficial prohíbe negociar con grupos terroristas.",
+      options: [
+        { t: "Negociar en secreto con un intermediario.",
+          tag: "Encubierto",
+          dx: { stability: +2, peace: +4, approval: -3, intel: -4 },
+          why: "Veinticuatro rehenes liberados. Si se filtra, sienta precedente de negociación y mina la doctrina oficial." },
+        { t: "Rescate armado por fuerzas especiales.",
+          tag: "Militar",
+          dx: { stability: +4, peace: -6, approval: -2, intel: +3 },
+          why: "Rescate parcial: 22 rehenes vivos, 8 fallecidos. El gobierno proyecta firmeza; las familias acusan al Estado de imprudencia." },
+        { t: "Bloqueo total: negativa pública, presión total a sus redes.",
+          tag: "Doctrina",
+          dx: { stability: +1, peace: -5, approval: -8, intel: +1 },
+          why: "Cinco rehenes ejecutados antes de un colapso interno del grupo. La doctrina sobrevive; la presión política sobre usted, no." }
+      ]
+    }
+  },
+  {
+    region: "Raqqa, Siria",
+    trivia: {
+      q: "El \"Estado Islámico\" (ISIS / Daesh) declaró formalmente un \"califato\" sobre territorios de Siria e Irak. ¿En qué año fue esa declaración?",
+      options: [
+        { t: "2014",  correct: true,  why: "En junio de 2014, Abu Bakr al-Baghdadi proclamó el \"califato\" desde la mezquita de Mosul, tras la caída de la ciudad." },
+        { t: "2001",  correct: false, why: "En 2001 la atención estaba en Al-Qaeda y el 11-S; ISIS aún no existía como tal." },
+        { t: "2010",  correct: false, why: "En 2010 existían organizaciones predecesoras (ISI), pero no se había declarado el \"califato\"." },
+        { t: "2019",  correct: false, why: "En 2019 ISIS perdió su último bastión territorial (Baghuz); cinco años después de declararlo." }
+      ]
+    },
+    crisis: {
+      title: "Programa de vigilancia masiva",
+      brief: "Su agencia propone activar reconocimiento facial y escaneo de comunicaciones en tiempo real en todas las grandes ciudades. Reduciría tiempos de respuesta en un 40%. Asociaciones de derechos digitales preparan demandas.",
+      options: [
+        { t: "Aprobar el programa completo.",
+          tag: "Máximo control",
+          dx: { stability: +6, peace: -2, approval: -10, intel: +12 },
+          why: "Aumenta la detección, pero hay protestas masivas y un juez constitucional suspende parte del programa." },
+        { t: "Versión limitada con orden judicial caso por caso.",
+          tag: "Balanceado",
+          dx: { stability: +3, peace: +2, approval: +3, intel: +5 },
+          why: "Menor cobertura, mayor legitimidad. Difícil escalarlo si aparece una amenaza masiva." },
+        { t: "Rechazar y reforzar inteligencia humana tradicional.",
+          tag: "Civil",
+          dx: { stability: -2, peace: +5, approval: +8, intel: -4 },
+          why: "Se evita un escándalo, pero queda en desventaja frente a redes que ya operan en canales cifrados." }
+      ]
+    }
+  },
+  {
+    region: "París, Francia",
+    trivia: {
+      q: "El 13 de noviembre de 2015 atacantes coordinados golpearon varios puntos de París simultáneamente. Uno fue una sala de conciertos. ¿Cuál?",
+      options: [
+        { t: "Bataclan",       correct: true,  why: "El Bataclan fue el blanco principal: 90 personas murieron durante un concierto. ISIS reivindicó los ataques (130 muertos en total)." },
+        { t: "Olympia",        correct: false, why: "El Olympia es otra sala histórica de París, pero no fue blanco esa noche." },
+        { t: "Folies Bergère", correct: false, why: "Es un cabaret parisino, no fue parte de los atentados." },
+        { t: "Moulin Rouge",   correct: false, why: "Es un cabaret turístico; no fue atacado." }
+      ]
+    },
+    crisis: {
+      title: "Crisis humanitaria fronteriza",
+      brief: "Decenas de miles huyen de una zona controlada por un grupo armado. Servicios secretos advierten que infiltrados podrían viajar entre ellos. La frontera está saturada. Tres opciones sobre la mesa.",
+      options: [
+        { t: "Cerrar la frontera por seguridad nacional.",
+          tag: "Restrictivo",
+          dx: { stability: +3, peace: -9, approval: -3, intel: 0 },
+          why: "Reduce el riesgo inmediato pero deja a miles en zonas de combate. Hay crisis humanitaria y presión internacional." },
+        { t: "Recibir con filtros rigurosos (toma semanas).",
+          tag: "Balanceado",
+          dx: { stability: 0, peace: +6, approval: +4, intel: +2 },
+          why: "Saturación de servicios y costes elevados. Buena percepción internacional. Riesgo bajo pero no nulo." },
+        { t: "Acoger sin filtros para acelerar.",
+          tag: "Humanitario",
+          dx: { stability: -6, peace: +10, approval: -2, intel: -3 },
+          why: "Alivia el sufrimiento masivo, pero un incidente posterior es atribuido a un caso no filtrado y la opinión pública se polariza." }
+      ]
+    }
+  },
+  {
+    region: "Belfast, Irlanda del Norte",
+    trivia: {
+      q: "¿Qué acuerdo de 1998 puso fin al período más violento de \"The Troubles\" entre el IRA y fuerzas unionistas/británicas en Irlanda del Norte?",
+      options: [
+        { t: "Acuerdo de Viernes Santo (Good Friday Agreement)", correct: true,  why: "Firmado el 10 de abril de 1998, estableció el actual marco político de poder compartido en Irlanda del Norte." },
+        { t: "Tratado de Schengen",                              correct: false, why: "Schengen regula libre circulación en la UE; no está relacionado con el conflicto norirlandés." },
+        { t: "Acuerdo de Dayton",                                correct: false, why: "Dayton (1995) puso fin a la guerra de Bosnia, no a The Troubles." },
+        { t: "Acuerdo de Oslo",                                  correct: false, why: "Oslo (1993) abordó el conflicto israelí-palestino, no Irlanda del Norte." }
+      ]
+    },
+    crisis: {
+      title: "Presupuesto contraterrorismo",
+      brief: "Su gabinete debe asignar un fondo extraordinario. Tres caminos sobre la mesa: refuerzo militar, programas educativos y de desradicalización, o inversión en cooperación regional.",
+      options: [
+        { t: "Refuerzo militar y de fuerzas especiales.",
+          tag: "Coercitivo",
+          dx: { stability: +6, peace: -5, approval: +1, intel: +3 },
+          why: "Más capacidad de reacción inmediata. Riesgo de militarizar respuestas y endurecer percepciones en comunidades vulnerables." },
+        { t: "Educación, integración y desradicalización.",
+          tag: "Estructural",
+          dx: { stability: +1, peace: +9, approval: +6, intel: -1 },
+          why: "Reduce captación a mediano plazo (5–10 años). Difícil de \"vender\" en ciclo electoral corto." },
+        { t: "Cooperación regional y agencias multilaterales.",
+          tag: "Multilateral",
+          dx: { stability: +4, peace: +5, approval: +2, intel: +5 },
+          why: "Mejora coordinación con socios; cede algo de soberanía operativa. Resultados desiguales por país." }
+      ]
+    }
+  },
+  {
+    region: "Sahel · África",
+    trivia: {
+      q: "La región del Sahel se ha convertido en uno de los corredores más activos del terrorismo global. ¿Qué países la componen principalmente?",
+      options: [
+        { t: "Mali, Níger, Burkina Faso, Chad", correct: true,  why: "El Sahel atraviesa estos países; AQMI, JNIM e ISIS-Sahel operan allí con alta intensidad desde 2012." },
+        { t: "Egipto, Libia, Túnez, Marruecos", correct: false, why: "Es el Magreb / Norte de África; sufre otros conflictos, pero no se denomina Sahel." },
+        { t: "Sudáfrica, Lesoto, Suazilandia",  correct: false, why: "África austral; no es el Sahel ni tiene la misma dinámica." },
+        { t: "Kenia, Tanzania, Uganda",         correct: false, why: "Es África oriental (con presencia de Al-Shabaab), pero no es el Sahel." }
+      ]
+    },
+    crisis: {
+      title: "Periodista revela operación encubierta",
+      brief: "Un periodista publica documentos clasificados que detallan un programa secreto suyo en el extranjero. El programa ha salvado vidas, pero violó leyes locales. Fiscales piden imputarlo. Asociaciones de prensa alertan internacionalmente.",
+      options: [
+        { t: "Imputar al periodista por revelar secretos de Estado.",
+          tag: "Severo",
+          dx: { stability: +1, peace: -3, approval: -10, intel: +3 },
+          why: "Protege el programa a corto plazo, pero el sector internacional de prensa convierte el caso en emblema; sanciones de aliados." },
+        { t: "Reconocer públicamente el programa y abrir auditoría independiente.",
+          tag: "Transparente",
+          dx: { stability: -2, peace: +5, approval: +9, intel: -3 },
+          why: "Costo operativo alto: el programa se desactiva. Aumenta la confianza pública y democrática." },
+        { t: "No comentar oficialmente y proteger fuentes anónimas.",
+          tag: "Silencio",
+          dx: { stability: 0, peace: 0, approval: -2, intel: +1 },
+          why: "Gana tiempo pero el caso reaparece en próximas filtraciones. La incertidumbre erosiona credibilidad lentamente." }
+      ]
+    }
+  },
+];
+
+/* ===================== Engine ===================== */
+
+const el = (id) => document.getElementById(id);
+const screen = el("screen");
+
+function clamp(v) { return Math.max(0, Math.min(100, v)); }
+
+function applyDeltas(dx) {
+  for (const k of ["stability", "peace", "approval", "intel"]) {
+    if (dx[k] !== undefined) STATE[k] = clamp(STATE[k] + dx[k]);
+  }
+  renderHUD();
+}
+
+function renderHUD() {
+  for (const k of ["stability", "peace", "approval", "intel"]) {
+    el("m-" + k).textContent = STATE[k];
+    el("b-" + k).style.width = STATE[k] + "%";
+  }
+  el("roundPill").textContent =
+    STATE.phase === "start" ? "Briefing · 00/" + ROUNDS.length :
+    STATE.phase === "end"   ? "Final · " + ROUNDS.length + "/" + ROUNDS.length :
+    "Ronda " + String(STATE.round + 1).padStart(2,"0") + " / " + ROUNDS.length + " · " + ROUNDS[STATE.round].region;
+}
+
+function deltaPills(dx) {
+  const labels = { stability: "Estabilidad", peace: "Paz", approval: "Aprobación", intel: "Inteligencia" };
+  const pills = [];
+  for (const k of Object.keys(labels)) {
+    if (!dx[k]) continue;
+    const sign = dx[k] > 0 ? "+" : "";
+    pills.push(`<span class="delta ${dx[k]>0?'up':'down'}">${labels[k]} ${sign}${dx[k]}</span>`);
+  }
+  return `<div class="deltas">${pills.join("")}</div>`;
+}
+
+function renderStart() {
+  STATE.phase = "start";
+  renderHUD();
+  screen.innerHTML = `
+    <div class="card start">
+      <span class="stage-tag">Briefing</span>
+      <h1 class="title">Bienvenido, Director/a del GIRC.</h1>
+      <p class="lede">
+        Acaba de asumir la dirección del <strong>Grupo Internacional de Respuesta a Crisis</strong>.
+        En los próximos meses enfrentará <strong>${ROUNDS.length} situaciones</strong> en distintas regiones del mundo.
+        Cada ronda tiene dos fases:
+      </p>
+      <ul>
+        <li><strong>Inteligencia (Trivia):</strong> conteste correctamente para preparar a su equipo. El conocimiento es una herramienta, no un trofeo.</li>
+        <li><strong>Crisis (Decisión):</strong> no hay respuesta correcta. Cada elección afecta cuatro métricas. Algunas decisiones le costarán votos. Otras, vidas. Otras, ambas.</li>
+      </ul>
+      <div class="roles">
+        <div class="stability"><strong>🛡️ Estabilidad</strong>Control operativo y seguridad interna</div>
+        <div class="peace"><strong>🕊️ Paz</strong>Vidas protegidas y conflicto reducido</div>
+        <div class="approval"><strong>👥 Aprobación</strong>Legitimidad pública e internacional</div>
+        <div class="intel"><strong>🎯 Inteligencia</strong>Capacidad de anticipar amenazas</div>
+      </div>
+      <p class="lede" style="margin-top:14px; font-size: 14px; color: var(--muted);">
+        Si cualquier métrica cae a <strong>0</strong>, su gestión colapsa. Si supera <strong>70</strong> en todas al final, su mandato pasa a la historia.
+      </p>
+      <div class="actions">
+        <span style="color: var(--muted); font-size: 12px;">Proyecto educativo · No representa una posición política</span>
+        <button class="btn" id="startBtn">Iniciar mandato →</button>
+      </div>
+    </div>
+  `;
+  el("startBtn").addEventListener("click", () => {
+    STATE.round = 0;
+    renderTrivia();
+  });
+}
+
+function renderTrivia() {
+  STATE.phase = "trivia";
+  renderHUD();
+  const r = ROUNDS[STATE.round];
+  const t = r.trivia;
+  // Shuffle options but keep correctness
+  const opts = t.options.map((o, i) => ({...o, idx: i}));
+  // Light shuffle: rotate based on round so it's deterministic
+  // (avoiding heavy randomization for educational consistency)
+  screen.innerHTML = `
+    <div class="card">
+      <span class="stage-tag">Fase 1 · Inteligencia · ${r.region}</span>
+      <h1 class="title">${t.q}</h1>
+      <p class="lede">Una respuesta correcta prepara a su equipo y refuerza su inteligencia.</p>
+      <div class="options" id="opts"></div>
+    </div>
+  `;
+  const optsEl = el("opts");
+  opts.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.className = "option";
+    b.innerHTML = `<span class="tag">Opción ${String.fromCharCode(65+i)}</span>${o.t}`;
+    b.addEventListener("click", () => answerTrivia(o));
+    optsEl.appendChild(b);
+  });
+}
+
+function answerTrivia(opt) {
+  const dx = opt.correct
+    ? { intel: +6, approval: +2 }
+    : { intel: -3, approval: -1 };
+  applyDeltas(dx);
+  const r = ROUNDS[STATE.round];
+  screen.innerHTML = `
+    <div class="card">
+      <span class="stage-tag">Fase 1 · Resultado</span>
+      <h1 class="title">${opt.correct ? "✅ Correcto." : "❌ Incorrecto."}</h1>
+      <div class="feedback ${opt.correct ? "ok" : "bad"}">
+        <h3>${opt.correct ? "Su equipo recibe el informe a tiempo." : "Su equipo trabaja con información parcial."}</h3>
+        <p>${opt.why}</p>
+        ${deltaPills(dx)}
+      </div>
+      <div class="actions">
+        <span style="color: var(--muted); font-size: 12px;">Región: ${r.region}</span>
+        <button class="btn" id="nextBtn">Continuar a la crisis →</button>
+      </div>
+    </div>
+  `;
+  el("nextBtn").addEventListener("click", renderCrisis);
+}
+
+function renderCrisis() {
+  if (checkGameOver()) return;
+  STATE.phase = "crisis";
+  renderHUD();
+  const r = ROUNDS[STATE.round];
+  const c = r.crisis;
+  screen.innerHTML = `
+    <div class="card">
+      <span class="stage-tag">Fase 2 · Crisis de Resolución · ${r.region}</span>
+      <h1 class="title">${c.title}</h1>
+      <p class="lede">${c.brief}</p>
+      <div class="options" id="opts"></div>
+      <div class="actions" style="margin-top:14px;">
+        <span style="color: var(--muted); font-size: 12px;">No hay respuesta correcta. Decida con criterio.</span>
+      </div>
+    </div>
+  `;
+  const optsEl = el("opts");
+  c.options.forEach((o) => {
+    const b = document.createElement("button");
+    b.className = "option";
+    b.innerHTML = `<span class="tag">${o.tag}</span>${o.t}`;
+    b.addEventListener("click", () => answerCrisis(o));
+    optsEl.appendChild(b);
+  });
+}
+
+function answerCrisis(opt) {
+  applyDeltas(opt.dx);
+  STATE.log.push({
+    round: STATE.round + 1,
+    region: ROUNDS[STATE.round].region,
+    decision: opt.t,
+    tag: opt.tag,
+  });
+  const r = ROUNDS[STATE.round];
+  screen.innerHTML = `
+    <div class="card">
+      <span class="stage-tag">Fase 2 · Consecuencias</span>
+      <h1 class="title">Decisión registrada</h1>
+      <div class="feedback ${overallGood(opt.dx) ? "ok" : "bad"}">
+        <h3>${opt.tag} · ${r.region}</h3>
+        <p>${opt.why}</p>
+        ${deltaPills(opt.dx)}
+      </div>
+      <div class="actions">
+        <span style="color: var(--muted); font-size: 12px;">${STATE.round + 1} / ${ROUNDS.length}</span>
+        <button class="btn" id="nextBtn">${STATE.round + 1 < ROUNDS.length ? "Siguiente ronda →" : "Cierre de mandato →"}</button>
+      </div>
+    </div>
+  `;
+  el("nextBtn").addEventListener("click", () => {
+    if (checkGameOver()) return;
+    STATE.round += 1;
+    if (STATE.round >= ROUNDS.length) {
+      renderEnd();
+    } else {
+      renderTrivia();
+    }
+  });
+}
+
+function overallGood(dx) {
+  const sum = (dx.stability||0) + (dx.peace||0) + (dx.approval||0) + (dx.intel||0);
+  return sum >= 0;
+}
+
+function checkGameOver() {
+  const failed = ["stability","peace","approval","intel"].find(k => STATE[k] <= 0);
+  if (!failed) return false;
+  STATE.phase = "end";
+  renderHUD();
+  const names = { stability: "Estabilidad", peace: "Paz", approval: "Aprobación pública", intel: "Inteligencia" };
+  screen.innerHTML = `
+    <div class="card">
+      <span class="stage-tag" style="color: var(--danger); background: rgba(255,107,107,0.1);">Colapso institucional</span>
+      <h1 class="title">Su mandato ha terminado.</h1>
+      <p class="lede">
+        La métrica <strong>${names[failed]}</strong> cayó a cero. El gabinete no puede sostener su gestión y un comité de emergencia toma el relevo.
+      </p>
+      <div class="feedback bad">
+        <h3>Reflexión final</h3>
+        <p>Cada decisión que tomó hoy era — para alguien, en algún lugar — una decisión real. Discuta en grupo: ¿qué <em>habría hecho diferente</em>, sabiendo lo que sabe ahora? ¿La métrica que colapsó refleja un valor que su equipo descuidó deliberadamente, o uno que no supo proteger?</p>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="reviewBtn">Revisar mis decisiones</button>
+        <button class="btn" id="restartBtn">Reiniciar mandato</button>
+      </div>
+    </div>
+  `;
+  el("restartBtn").addEventListener("click", restart);
+  el("reviewBtn").addEventListener("click", renderReview);
+  return true;
+}
+
+function gradeOf(score) {
+  if (score >= 85) return { letter: "A", cls: "grade-A", title: "Mandato histórico",
+    summary: "Cierra su período con altos índices en todas las métricas. La comunidad internacional reconoce su gestión. Habrá quien recuerde sus dilemas más difíciles; usted entre ellos." };
+  if (score >= 70) return { letter: "B", cls: "grade-B", title: "Gestión sólida",
+    summary: "Su equipo terminó el período con resultados robustos. Algunas críticas legítimas; ningún colapso. La doctrina contraterrorista sale fortalecida." };
+  if (score >= 55) return { letter: "C", cls: "grade-C", title: "Mandato discutido",
+    summary: "Sobrevivió a la presión, pero deja un legado de claroscuros. Sectores académicos y de prensa cuestionarán algunas decisiones." };
+  if (score >= 40) return { letter: "D", cls: "grade-D", title: "Mandato debilitado",
+    summary: "Termina con crisis abiertas. La próxima administración heredará un escenario difícil. El comité parlamentario abrirá una revisión externa." };
+  return { letter: "F", cls: "grade-F", title: "Mandato fallido",
+    summary: "Cierra con métricas muy bajas. Comisión internacional independiente revisará sus decisiones. Sirve, eso sí, como advertencia para quien venga." };
+}
+
+function renderEnd() {
+  STATE.phase = "end";
+  renderHUD();
+  const score = Math.round((STATE.stability + STATE.peace + STATE.approval + STATE.intel) / 4);
+  const g = gradeOf(score);
+  screen.innerHTML = `
+    <div class="card">
+      <span class="stage-tag">Cierre de mandato</span>
+      <h1 class="title">Evaluación final</h1>
+      <div class="final-grade ${g.cls}">${g.letter}</div>
+      <div style="color: var(--muted); font-size: 14px; letter-spacing: 1px;">PUNTAJE PROMEDIO: <strong style="color: var(--ink);">${score} / 100</strong></div>
+      <p class="final-summary"><strong>${g.title}.</strong> ${g.summary}</p>
+      <div class="feedback ok" style="margin-top:18px;">
+        <h3>Pregunta para el grupo</h3>
+        <p>Si tuviera que volver atrás, ¿qué métrica priorizaría más conscientemente? ¿Hay algún dilema donde la <em>opción más eficaz</em> también haya sido la <em>menos ética</em>? ¿Qué dice eso sobre cómo el mundo real toma estas decisiones?</p>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="reviewBtn">Revisar mis decisiones</button>
+        <button class="btn" id="restartBtn">Volver a jugar</button>
+      </div>
+    </div>
+  `;
+  el("restartBtn").addEventListener("click", restart);
+  el("reviewBtn").addEventListener("click", renderReview);
+}
+
+function renderReview() {
+  const items = STATE.log.map(l =>
+    `<li style="margin-bottom:10px;"><strong style="color: var(--accent);">R${l.round} · ${l.region}</strong><br>
+      <span style="color: #c6cde0;">${l.tag} — ${l.decision}</span></li>`
+  ).join("");
+  screen.innerHTML = `
+    <div class="card">
+      <span class="stage-tag">Bitácora de mandato</span>
+      <h1 class="title">Sus decisiones</h1>
+      <ol style="padding-left: 18px; line-height: 1.5;">${items || "<li>Sin decisiones registradas.</li>"}</ol>
+      <div class="actions">
+        <button class="btn ghost" id="backBtn">Volver al cierre</button>
+        <button class="btn" id="restartBtn">Reiniciar</button>
+      </div>
+    </div>
+  `;
+  el("backBtn").addEventListener("click", () => {
+    if (["stability","peace","approval","intel"].some(k => STATE[k] <= 0)) {
+      checkGameOver();
+    } else {
+      renderEnd();
+    }
+  });
+  el("restartBtn").addEventListener("click", restart);
+}
+
+function restart() {
+  STATE.stability = 50;
+  STATE.peace = 50;
+  STATE.approval = 50;
+  STATE.intel = 50;
+  STATE.round = 0;
+  STATE.log = [];
+  renderStart();
+}
+
+/* ===================== Boot ===================== */
+renderStart();
+</script>
+</body>
+</html>
